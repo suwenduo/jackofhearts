@@ -136,7 +136,7 @@ main.clean #bg{background-size:contain}
 #app.round.blank #box:before,#app.round.blank #box:after{display:none}
 #app.round.zero #line{font:clamp(32px,6vw,88px) monospace;letter-spacing:.12em;color:#ff9588}
 #app.round.impact #veil{animation:impact8 1.4s both}
-@keyframes impact8{0%{background:#ffbe9b}12%{background:#ac1612}28%,100%{background:black}}
+@keyframes impact8{0%{background:#ea251d}12%{background:#820706}28%,100%{background:black}}
 @media(prefers-reduced-motion:reduce){#app.round.impact #veil{animation:none}}
 @media(max-width:650px){#app.round #photo{top:10%;height:52dvh;max-height:52dvh}#cover nav{flex-wrap:wrap}}
 </style>
@@ -228,7 +228,7 @@ function parse(j){
 function prepareTape(){
  if(!player&&typeof createRulesPlayer==='function')player=createRulesPlayer();
 }
-const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav';return a})
+const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=9';return a})
 let phase=-1,cutTimer=0,fadeFrame
 const findBeat=fn=>AFTER+roundOne.findIndex(fn),impact=findBeat(x=>x[3]==='断讯'),calm=findBeat(x=>x[0]==='阅读室')+5,zero=LAST-1,doors=findBeat(x=>x[2].startsWith('咔哒')),enter=findBeat(x=>x[2].startsWith('倒计时还剩'))
 function stopScore(){cancelAnimationFrame(fadeFrame);phase=-1;for(let a of score){a.pause();a.currentTime=0;a.dataset.resume=''}}
@@ -248,7 +248,7 @@ function showRound(j){
  try{localStorage.setItem(key,i)}catch{}
  let [room,name,line,fx]=roundOne[j-AFTER],map=name==='地图',blank=name==='黑屏'||name==='系统广播',cg=fx==='三人同框'
  for(let id of ['cover','foot'])hide(id,true);for(let id of ['game','home','bar'])hide(id,false)
- el('app').className='round prison'+(map?' map':'')+(blank?' blank':'')+(j===zero?' zero':'')+(j===impact?' impact':'')+(j===LAST?' system':'')
+ el('app').className='round prison'+(map?' map':'')+(blank?' blank':'')+(j===zero?' zero':'')+(j===LAST?' system':'')
  let k=['中厅','活动室','储备室','卫生间','衣帽间','舞蹈室','阅读室','单人牢房'].indexOf(room),bg=el('bg').style
  let src=map?'round1/plan.svg':cg?'round1/group.webp':k<0?images.hall:k===0?'round1/hall.webp':'round1/rooms.webp'
  bg.backgroundImage=blank?'none':'url("'+src+'")';bg.backgroundSize=map?'contain':cg?'contain':k>0?'201% 403%':'cover';bg.backgroundRepeat='no-repeat';bg.backgroundPosition=map||cg||k<1?'center':(k%2*100)+'% '+(Math.floor(k/2)*100/3)+'%';bg.transform=k===5?'scaleX(-1)':'none'
@@ -259,6 +259,11 @@ function showRound(j){
  txt('clock',blank?'':new Date(seconds*1000).toISOString().slice(11,19))
  el('prev').disabled=false;el('progress').style.width=(j+1)/story.length*100+'%'
  txt('next',j===LAST?'第一轮完　·　返回首页 ↵':j===zero?'':'点击继续　▾')
+ if(j===AFTER||j===impact-6){if(!score[1].readyState){score[1].preload='auto';score[1].load()}}
+ if(j===impact){
+   const flash=()=>{if(i===impact)el('app').classList.add('impact')}
+   if(on){score[1].addEventListener('playing',flash,{once:true});setTimeout(flash,400)}else flash()
+ }
  music(j,old)
  if(j===zero-1){
    const lastTick=()=>{if(i!==zero-1)return;if(document.hidden||el('popup').open){cutTimer=setTimeout(lastTick,200);return}
