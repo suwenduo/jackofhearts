@@ -228,7 +228,7 @@ function parse(j){
 function prepareTape(){
  if(!player&&typeof createRulesPlayer==='function')player=createRulesPlayer();
 }
-const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=10';return a})
+const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=01b';return a})
 let phase=-1,cutTimer=0,fadeFrame
 const findBeat=fn=>AFTER+roundOne.findIndex(fn),impact=findBeat(x=>x[3]==='断讯'),calm=findBeat(x=>x[0]==='阅读室')+5,zero=LAST-1,doors=findBeat(x=>x[2].startsWith('咔哒')),enter=findBeat(x=>x[2].startsWith('倒计时还剩'))
 function stopScore(){cancelAnimationFrame(fadeFrame);phase=-1;for(let a of score){a.pause();a.currentTime=0;a.dataset.resume=''}}
@@ -238,8 +238,8 @@ function music(j,old){
  if(phase===n&&j!==impact)return
  const prev=phase===1&&n===4?score[1]:null
  if(!prev)stopScore()
- phase=n;let a=score[n];a.muted=!on;a.currentTime=0;a.volume=prev?0:[.78,.83,.72,.72,.74][n];a.play().catch(()=>{})
- if(prev){let start=performance.now();function fadeBgm(t){let f=Math.min(1,(t-start)/6500);prev.volume=.83*(1-f);a.volume=.74*f;if(f<1)fadeFrame=requestAnimationFrame(fadeBgm);else prev.pause()}fadeFrame=requestAnimationFrame(fadeBgm)}
+ phase=n;let a=score[n];a.muted=!on;a.currentTime=0;a.volume=prev?0:[.78,1,.72,.72,.74][n];a.play().catch(()=>{})
+ if(prev){let start=performance.now();function fadeBgm(t){let f=Math.min(1,(t-start)/6500);prev.volume=1*(1-f);a.volume=.74*f;if(f<1)fadeFrame=requestAnimationFrame(fadeBgm);else prev.pause()}fadeFrame=requestAnimationFrame(fadeBgm)}
 }
 document.addEventListener('visibilitychange',()=>{for(let a of score){if(document.hidden){a.dataset.resume=a.paused?'':'1';a.pause()}else if(a.dataset.resume){a.play().catch(()=>{});a.dataset.resume=''}}})
 el('roundStart').onclick=()=>go(AFTER)
