@@ -228,7 +228,7 @@ function parse(j){
 function prepareTape(){
  if(!player&&typeof createRulesPlayer==='function')player=createRulesPlayer();
 }
-const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=9';return a})
+const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=10';return a})
 let phase=-1,cutTimer=0,fadeFrame
 const findBeat=fn=>AFTER+roundOne.findIndex(fn),impact=findBeat(x=>x[3]==='断讯'),calm=findBeat(x=>x[0]==='阅读室')+5,zero=LAST-1,doors=findBeat(x=>x[2].startsWith('咔哒')),enter=findBeat(x=>x[2].startsWith('倒计时还剩'))
 function stopScore(){cancelAnimationFrame(fadeFrame);phase=-1;for(let a of score){a.pause();a.currentTime=0;a.dataset.resume=''}}
