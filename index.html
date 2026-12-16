@@ -147,7 +147,7 @@ main.clean #bg{background-size:contain}
 <header><span id="place"></span><nav><span id="clock"></span><button id="audioBtn">♪ 音效开</button><button id="home" hidden>首页</button></nav></header>
 <nav id="bar" hidden><button id="sceneBtn" title="再次点击画面恢复对白">看场景</button><button id="prev">← 上一句</button><button id="historyBtn">回看</button><button id="autoBtn">自动播放</button></nav><div id="progress"></div>
 </main><dialog id="popup"><button id="closeBtn">✕　关闭</button><video id="film" controls playsinline hidden></video><div id="log"></div></dialog>
-<script src="round1/story.js?v=14"></script><script src="rules/player.js"></script>
+<script src="round1/story.js?v=16"></script><script src="round1/verification.js?v=1"></script><script src="rules/player.js"></script>
 <script>
 const story=[
  "## 01　《突围Ⅲ·终局》备采间",
@@ -206,10 +206,15 @@ const el=id=>document.getElementById(id), hide=(id,v)=>el(id).hidden=v,txt=(id,t
 let i=-1,save=0,ctx,on=true,auto=false,timer,begin,deadline,key='solitary:prologue:2',player,watching=false;
 story.splice(49,story.length,...roundOne.map(([room,n,t])=>'**'+n+'**　'+t))
 const TAPE=48,AFTER=49,LAST=story.length-1;
-const oldKey=key;key='solitary:r1:8';
+const VERIFY=AFTER+roundOne.findIndex(row=>row[3]==='验证录像');
+let verification;
+const oldKey=key;key='solitary:r1:16';
 try{
  const old=Number(localStorage.getItem('solitary:prologue:1'))||0;
- save=Number(localStorage.getItem(key)??Math.min(AFTER,Number(localStorage.getItem(oldKey)??old)));
+ // The four former cell slides are now a single replayable sequence.
+ const former=Number(localStorage.getItem('solitary:r1:8')??Math.min(AFTER,Number(localStorage.getItem(oldKey)??old)));
+ const migrated=former<VERIFY?former:former<VERIFY+4?VERIFY:former-3;
+ save=Number(localStorage.getItem(key)??migrated);
  if(!Number.isInteger(save)||save<0||save>LAST)save=0;
 }catch{}
 function ping(f=650,d=.075,v=.05){if(!on||!window.AudioContext)return;ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}
@@ -230,7 +235,7 @@ function prepareTape(){
 }
 const score=[0,1,2,3,4].map(n=>{let a=new Audio();a.preload='none';a.src='round1/'+n+'.wav?v=01b';return a})
 let phase=-1,cutTimer=0,fadeFrame
-const findBeat=fn=>AFTER+roundOne.findIndex(fn),impact=findBeat(x=>x[3]==='断讯'),calm=findBeat(x=>x[0]==='阅读室')+5,zero=LAST-1,doors=findBeat(x=>x[2].startsWith('咔哒')),enter=findBeat(x=>x[2].startsWith('倒计时还剩'))
+const findBeat=fn=>AFTER+roundOne.findIndex(fn),impact=findBeat(x=>x[3]==='断讯'),calm=findBeat(x=>x[0]==='阅读室')+5,zero=LAST-1,doors=VERIFY+1,enter=findBeat(x=>x[2].startsWith('倒计时还剩'))
 function stopScore(){cancelAnimationFrame(fadeFrame);phase=-1;for(let a of score){a.pause();a.currentTime=0;a.dataset.resume=''}}
 function music(j,old){
  const n=j===zero?2:j===LAST?3:j>=calm?4:j>=impact?1:0
@@ -278,6 +283,21 @@ function showRound(j){
 function go(j){
  document.getElementById('atlas').hidden=true;
  if(watching)return;
+ if(j>=enter&&j<=VERIFY&&!verification&&typeof createVerificationPlayer==='function'){
+   verification=createVerificationPlayer();
+ }
+ if(j===VERIFY&&verification){
+   clearTimeout(timer);clearTimeout(cutTimer);cutTimer=0;stopScore();
+   watching=true;i=save=j;
+   try{localStorage.setItem(key,j)}catch{}
+   el('app').inert=true;
+   verification.open(on,muted=>{
+     watching=false;el('app').inert=false;
+     on=!muted;txt('audioBtn',on?'♪ 音效开':'♪ 音效关');
+     go(doors)
+   });
+   return
+ }
  if(j>=AFTER&&j<=LAST){showRound(j);return}
  clearTimeout(cutTimer);cutTimer=0;stopScore();el('bg').style.cssText='';delete el('bg').dataset.src;
 
@@ -332,7 +352,7 @@ el('historyBtn').onclick=()=>{
  stop();hide('film',true);hide('log',false);const l=el('log');l.replaceChildren();
  for(let j=0;j<=i;j++){
    const b=document.createElement('button'),[name,line,cue]=parse(j);
-   b.textContent=j===TAPE?'▶　重播规则录像　·　02:10':[name,line].filter(Boolean).join('　');
+   b.textContent=j===VERIFY?'▶　重播第一轮花色验证　·　00:29':j===TAPE?'▶　重播规则录像　·　02:10':[name,line].filter(Boolean).join('　');
    if(cue){const note=document.createElement('span');note.className='log-cue';note.textContent=cue;b.append(note)}
    b.onclick=()=>{el('popup').close();go(j)};l.append(b)
  }
